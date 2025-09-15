@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>My Personal Storage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+        }
+        .upload-section {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px #ccc;
+        }
+        input[type="file"] {
+            margin-bottom: 10px;
+        }
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        li {
+            background-color: #eee;
+            margin-bottom: 8px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>My Personal Storage</h1>
+    <div class="upload-section">
+        <form id="uploadForm" enctype="multipart/form-data">
+            <input type="file" name="files" id="fileInput" multiple />
+            <button type="submit">Upload Files</button>
+        </form>
+        <h3>Stored Files</h3>
+        <ul id="fileList"></ul>
+    </div>
+
+    <script>
+        const uploadForm = document.getElementById('uploadForm');
+        const fileList = document.getElementById('fileList');
+
+        uploadForm.addEventListener('submit', function(e){
+            e.preventDefault();
+            const files = document.getElementById('fileInput').files;
+            const formData = new FormData();
+            for (let i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+            }
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            }).then(res => {
+                alert('Files uploaded!');
+                loadFiles();
+            });
+        });
+
+        function loadFiles() {
+            fetch('/files')
+                .then(res => res.json())
+                .then(files => {
+                    fileList.innerHTML = '';
+                    files.forEach(file => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `<a href="/uploads/${file}" target="_blank">${file}</a>`;
+                        fileList.appendChild(li);
+                    });
+                });
+        }
+
+        loadFiles();
+    </script>
+</body>
+</html>
